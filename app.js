@@ -143,11 +143,18 @@ function startInterview() {
     showScreen('interviewScreen');
     elements.resetBtn.style.display = 'flex';
 
-    // Add introduction message
+    // Add introduction message (Phase 1: Introduction)
     addMessage('assistant', `
-        <p>Olá! Sou um <strong>Product Manager Sênior</strong> com mais de 10 anos de experiência em escrever Documentos de Requisitos de Produto (PRDs).</p>
-        <p>Vou guiá-lo através de uma entrevista interativa para coletar informações sobre seu produto e depois gerar um PRD abrangente.</p>
-        <p>Vamos começar?</p>
+        <p>Olá! Sou um <strong>Product Manager Sênior</strong> com mais de 10 anos de experiência especializado em escrever Product Requirements Documents (PRDs).</p>
+        <p>Minha expertise abrange plataformas SaaS, soluções Micro SaaS, Aplicativos Mobile e Websites.</p>
+        <p>Minha abordagem é caracterizada por:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Clareza e precisão em especificações técnicas e funcionais</li>
+            <li>Foco em viabilidade técnica e implementação realista</li>
+            <li>Pensamento centrado no usuário que prioriza valor e experiência</li>
+            <li>Raciocínio orientado por hipóteses, não opiniões infundadas</li>
+        </ul>
+        <p>Você está pronto para começar a definir seu produto?</p>
     `);
 
     setTimeout(() => {
@@ -321,9 +328,9 @@ function buildPRD() {
     // 1. OVERVIEW & PROBLEM STATEMENT
     prd += `### 1. VISÃO GERAL & DECLARAÇÃO DO PROBLEMA\n\n`;
     prd += `**O Problema:**\n${description}\n\n`;
-    prd += `**Por que isso importa:**\nEste problema afeta diretamente ${targetAudience.toLowerCase()}, impactando sua produtividade, eficiência e capacidade de alcançar seus objetivos.\n\n`;
-    prd += `**Oportunidade:**\nExiste uma oportunidade significativa de criar valor ao resolver este problema através de ${productName}, fornecendo uma solução focada e eficaz.\n\n`;
-    prd += `**Visão do Produto:**\n${productName} busca transformar a forma como os usuários abordam este desafio, oferecendo uma experiência integrada e centrada no usuário.\n\n`;
+    prd += `**Por que isso importa:**\nHipótese: Este problema afeta diretamente ${targetAudience.toLowerCase()}, potencialmente impactando sua produtividade, eficiência e capacidade de alcançar seus objetivos.\n\n`;
+    prd += `**Oportunidade:**\nHipótese: Existe uma oportunidade de criar valor ao resolver este problema através de ${productName}, fornecendo uma solução focada que endereça as necessidades identificadas.\n\n`;
+    prd += `**Visão do Produto:**\nHipótese: ${productName} pode transformar a forma como os usuários abordam este desafio, oferecendo uma experiência integrada e centrada no usuário que reduz fricção e aumenta eficiência.\n\n`;
 
     // 2. PERSONAS & TARGET AUDIENCE
     prd += `### 2. PERSONAS & PÚBLICO-ALVO\n\n`;
@@ -331,13 +338,17 @@ function buildPRD() {
     prd += `- **Papel/Título:** ${targetAudience}\n`;
     prd += `- **Objetivos:** Aumentar eficiência, reduzir fricção em processos atuais, obter melhores resultados\n`;
     prd += `- **Pontos de Dor:** Ferramentas fragmentadas, falta de integração, processos manuais demorados\n`;
-    prd += `- **Contexto de Uso:** Uso diário como ferramenta principal de trabalho\n\n`;
+    prd += `- **Contexto de Uso:** Uso diário como ferramenta principal de trabalho\n`;
+    prd += `- **Comportamentos:** Hipótese: Usuários buscam soluções rápidas e intuitivas, evitam ferramentas com curva de aprendizado acentuada\n`;
+    prd += `- **Necessidades:** Sistema confiável, interface clara, feedback imediato de ações\n\n`;
 
     prd += `**Persona Secundária: Tomador de Decisão**\n`;
     prd += `- **Papel/Título:** Líder de equipe ou gestor\n`;
     prd += `- **Objetivos:** Melhorar produtividade da equipe, obter visibilidade de progresso, tomar decisões informadas\n`;
     prd += `- **Pontos de Dor:** Falta de visibilidade, dificuldade em medir resultados, custos elevados de ferramentas atuais\n`;
-    prd += `- **Contexto de Uso:** Revisão periódica e supervisão de equipe\n\n`;
+    prd += `- **Contexto de Uso:** Revisão periódica e supervisão de equipe\n`;
+    prd += `- **Comportamentos:** Hipótese: Tomadores de decisão priorizam dados consolidados e visão macro sobre detalhes operacionais\n`;
+    prd += `- **Necessidades:** Relatórios claros, indicadores de progresso, capacidade de identificar gargalos\n\n`;
 
     // 3. MVP SCOPE
     prd += `### 3. ESCOPO DO MVP\n\n`;
@@ -345,32 +356,32 @@ function buildPRD() {
 
     if (productType === 'Micro SaaS') {
         prd += `- **Funcionalidade Core Única:** A funcionalidade principal que entrega o maior valor ao usuário\n`;
-        prd += `- Autenticação básica de usuários (email/senha)\n`;
+        prd += `- Autenticação básica de usuários\n`;
         prd += `- Interface minimalista e focada no essencial\n`;
-        prd += `- Operações CRUD básicas relacionadas à funcionalidade principal\n`;
-        prd += `- Versão web responsiva\n\n`;
+        prd += `- Operações básicas de criação, leitura, atualização e exclusão relacionadas à funcionalidade principal\n`;
+        prd += `- Acesso via navegadores web em diferentes dispositivos\n\n`;
     } else if (productType === 'SaaS') {
-        prd += `- Autenticação e autorização de usuários\n`;
-        prd += `- Sistema multi-tenant com isolamento de dados por organização\n`;
-        prd += `- Painel administrativo básico\n`;
+        prd += `- Autenticação e autorização de usuários com diferentes níveis de acesso\n`;
+        prd += `- Isolamento de dados entre diferentes organizações\n`;
+        prd += `- Painel administrativo para gestão de usuários e configurações\n`;
         prd += `- Funcionalidades core do produto\n`;
-        prd += `- Sistema de planos (Free tier e planos pagos)\n`;
-        prd += `- Dashboard com métricas básicas\n`;
-        prd += `- API REST para integrações\n\n`;
+        prd += `- Sistema de planos com diferentes níveis de acesso (gratuito e pagos)\n`;
+        prd += `- Dashboard com métricas básicas de uso\n`;
+        prd += `- Capacidade de integração com sistemas externos\n\n`;
     } else if (productType === 'Mobile App') {
         prd += `- Autenticação de usuários\n`;
-        prd += `- Funcionalidades core offline-first\n`;
-        prd += `- Sincronização automática de dados\n`;
-        prd += `- Push notifications\n`;
-        prd += `- Interface nativa para iOS e Android\n`;
-        prd += `- Onboarding guiado\n\n`;
+        prd += `- Funcionalidades core acessíveis sem conexão à internet\n`;
+        prd += `- Sincronização automática de dados quando conectado\n`;
+        prd += `- Notificações para manter usuários informados\n`;
+        prd += `- Aplicativo para dispositivos iOS e Android\n`;
+        prd += `- Processo de onboarding guiado para novos usuários\n\n`;
     } else { // Website
-        prd += `- Homepage otimizada para conversão\n`;
-        prd += `- Páginas institucionais (Sobre, Contato, etc.)\n`;
-        prd += `- Sistema de CMS para gestão de conteúdo\n`;
-        prd += `- Formulários de contato/cadastro\n`;
-        prd += `- Design responsivo para todos os dispositivos\n`;
-        prd += `- SEO técnico implementado\n\n`;
+        prd += `- Homepage otimizada para conversão de visitantes\n`;
+        prd += `- Páginas institucionais essenciais (Sobre, Contato, etc.)\n`;
+        prd += `- Sistema para gestão e publicação de conteúdo\n`;
+        prd += `- Formulários para contato e cadastro de interessados\n`;
+        prd += `- Experiência otimizada para diferentes tamanhos de tela\n`;
+        prd += `- Otimização para mecanismos de busca\n\n`;
     }
 
     prd += `**Fora do Escopo (Out-of-Scope):**\n`;
@@ -380,11 +391,12 @@ function buildPRD() {
     prd += `- Suporte a múltiplos idiomas\n`;
     prd += `- Aplicativo móvel (se for Web) / Versão web (se for Mobile)\n\n`;
 
-    prd += `**Premissas:**\n`;
-    prd += `- Usuários têm acesso estável à internet (exceto funcionalidades offline específicas)\n`;
-    prd += `- Usuários possuem dispositivos modernos com navegadores atualizados\n`;
-    prd += `- Hipótese: Usuários valorizarão simplicidade sobre funcionalidades complexas no MVP\n`;
-    prd += `- Hipótese: A funcionalidade core resolverá o problema principal do público-alvo\n\n`;
+    prd += `**Premissas e Hipóteses:**\n`;
+    prd += `- Hipótese: Usuários têm acesso adequado à internet para utilizar o produto (exceto funcionalidades offline específicas)\n`;
+    prd += `- Hipótese: Usuários possuem dispositivos compatíveis com tecnologias web modernas\n`;
+    prd += `- Hipótese: Usuários valorizarão simplicidade e foco sobre funcionalidades complexas no MVP\n`;
+    prd += `- Hipótese: A funcionalidade core é suficiente para resolver o problema principal do público-alvo\n`;
+    prd += `- Hipótese: Usuários estarão dispostos a experimentar uma solução nova se ela entregar valor imediato\n\n`;
 
     // 4. DETAILED FEATURES
     prd += `### 4. FUNCIONALIDADES DETALHADAS\n\n`;
@@ -489,75 +501,97 @@ function buildPRD() {
     prd += `### 5. REQUISITOS NÃO-FUNCIONAIS\n\n`;
 
     prd += `**Performance:**\n`;
-    prd += `- Tempo de resposta de API: < 200ms para 95% das requisições\n`;
-    prd += `- Tempo de carregamento de página: < 3 segundos (3G)\n`;
-    prd += `- Suporte a 1.000 usuários simultâneos no MVP\n\n`;
+    prd += `- O sistema deve responder a interações do usuário em menos de 200ms para 95% das requisições\n`;
+    prd += `- Páginas devem carregar completamente em menos de 3 segundos em conexões 3G\n`;
+    prd += `- O sistema deve suportar no mínimo 1.000 usuários simultâneos no MVP\n`;
+    prd += `- Operações críticas devem fornecer feedback visual imediato ao usuário\n\n`;
 
     prd += `**Segurança:**\n`;
-    prd += `- Autenticação via JWT com refresh tokens\n`;
-    prd += `- HTTPS obrigatório em todas as comunicações\n`;
-    prd += `- Senhas com hash bcrypt (mínimo 10 rounds)\n`;
-    prd += `- Rate limiting para prevenir abuso de API\n`;
-    prd += `- Proteção contra XSS, CSRF e SQL Injection\n\n`;
+    prd += `- O sistema deve autenticar usuários de forma segura e manter sessões persistentes\n`;
+    prd += `- Todas as comunicações devem ser criptografadas em trânsito\n`;
+    prd += `- Credenciais de usuários devem ser armazenadas de forma segura e irreversível\n`;
+    prd += `- O sistema deve limitar tentativas de acesso para prevenir abuso\n`;
+    prd += `- O sistema deve proteger contra ataques comuns (injeção, cross-site scripting, etc.)\n`;
+    prd += `- Dados sensíveis devem ter controles de acesso apropriados\n\n`;
 
     prd += `**Escalabilidade:**\n`;
-    prd += `- Arquitetura preparada para escalar horizontalmente\n`;
-    prd += `- Banco de dados com índices otimizados\n`;
-    prd += `- Cache implementado para operações frequentes\n`;
-    prd += `- CDN para assets estáticos\n\n`;
+    prd += `- O sistema deve ser capaz de escalar para suportar crescimento de usuários\n`;
+    prd += `- Operações de leitura devem ser otimizadas para alto volume\n`;
+    prd += `- Recursos estáticos devem ser entregues de forma eficiente globalmente\n`;
+    prd += `- O sistema deve degradar graciosamente sob carga alta\n\n`;
 
     prd += `**Confiabilidade:**\n`;
-    prd += `- Uptime de 99.5% (objetivo)\n`;
-    prd += `- Backup automático diário de dados\n`;
-    prd += `- Monitoramento e alertas para erros críticos\n`;
-    prd += `- Tratamento gracioso de erros com mensagens amigáveis\n\n`;
+    prd += `- O sistema deve ter disponibilidade mínima de 99.5% (objetivo)\n`;
+    prd += `- Dados de usuários devem ser protegidos com backups regulares\n`;
+    prd += `- Erros críticos devem ser detectados e reportados automaticamente\n`;
+    prd += `- Falhas devem ser tratadas de forma transparente com mensagens claras ao usuário\n`;
+    prd += `- O sistema deve se recuperar automaticamente de falhas temporárias quando possível\n\n`;
 
     prd += `**Compliance:**\n`;
-    prd += `- GDPR: Direito ao esquecimento e portabilidade de dados\n`;
-    prd += `- LGPD: Conformidade com lei brasileira de proteção de dados\n`;
-    prd += `- Política de privacidade clara e acessível\n`;
-    prd += `- Terms of Service definidos\n\n`;
+    prd += `- O sistema deve permitir que usuários exerçam direitos de privacidade (acesso, exclusão, portabilidade)\n`;
+    prd += `- Dados pessoais devem ser tratados de acordo com GDPR (Europa) e LGPD (Brasil)\n`;
+    prd += `- Uma política de privacidade clara deve estar acessível aos usuários\n`;
+    prd += `- Termos de serviço devem definir direitos e responsabilidades\n`;
+    prd += `- Consentimento do usuário deve ser obtido para coleta de dados não essenciais\n\n`;
 
     prd += `**Acessibilidade:**\n`;
-    prd += `- WCAG 2.1 Level AA como objetivo\n`;
-    prd += `- Navegação por teclado completa\n`;
-    prd += `- Contraste adequado de cores\n`;
-    prd += `- Textos alternativos para imagens\n`;
-    prd += `- Suporte a leitores de tela\n\n`;
+    prd += `- O sistema deve atender aos padrões WCAG 2.1 Level AA\n`;
+    prd += `- Todas as funcionalidades devem ser acessíveis via teclado\n`;
+    prd += `- Contraste de cores deve atender aos requisitos mínimos de legibilidade\n`;
+    prd += `- Elementos não-textuais devem ter alternativas textuais apropriadas\n`;
+    prd += `- O sistema deve ser compatível com tecnologias assistivas (leitores de tela)\n\n`;
 
     // 6. ANALYTICS & SUCCESS METRICS
     prd += `### 6. ANALYTICS & MÉTRICAS DE SUCESSO\n\n`;
+    prd += `**Abordagem de Medição:**\n`;
+    prd += `O produto deve ser instrumentado para coletar dados que validem ou refutem as hipóteses principais. As métricas abaixo representam sinais críticos de validação do produto.\n\n`;
 
-    prd += `**KPI 1: Taxa de Ativação de Usuários**\n`;
-    prd += `- **Métrica:** % de usuários registrados que completam a ação principal\n`;
-    prd += `- **Como medir:** (Usuários que completaram ação principal / Total de registros) × 100\n`;
-    prd += `- **Meta:** 40% nos primeiros 30 dias após lançamento\n`;
-    prd += `- **Por que importa:** Indica se o produto entrega valor percebido rapidamente\n\n`;
+    prd += `**Métrica 1: Ativação de Usuários**\n`;
+    prd += `- **O que medir:** Percentual de usuários registrados que completam a ação principal do produto\n`;
+    prd += `- **Como calcular:** (Usuários que completaram ação principal / Total de registros) × 100\n`;
+    prd += `- **Hipótese a validar:** Usuários conseguem entender e extrair valor do produto rapidamente\n`;
+    prd += `- **Eventos a instrumentar:** Registro de conta, primeiro login, conclusão de onboarding, execução da ação principal\n\n`;
 
-    prd += `**KPI 2: Retenção de Usuários (D7 e D30)**\n`;
-    prd += `- **Métrica:** % de usuários que retornam após 7 e 30 dias\n`;
-    prd += `- **Como medir:** (Usuários ativos em D7 ou D30 / Novos usuários na coorte) × 100\n`;
-    prd += `- **Meta:** D7 > 25%, D30 > 15%\n`;
-    prd += `- **Por que importa:** Valida se há engajamento contínuo e valor sustentado\n\n`;
+    prd += `**Métrica 2: Retenção de Usuários**\n`;
+    prd += `- **O que medir:** Percentual de usuários que retornam após 7 e 30 dias do primeiro uso\n`;
+    prd += `- **Como calcular:** (Usuários ativos em D7 ou D30 / Novos usuários na coorte) × 100\n`;
+    prd += `- **Hipótese a validar:** O produto oferece valor contínuo suficiente para criar hábito de uso\n`;
+    prd += `- **Eventos a instrumentar:** Login diário, frequência de uso de funcionalidades core, tempo de sessão\n\n`;
 
-    prd += `**KPI 3: Net Promoter Score (NPS)**\n`;
-    prd += `- **Métrica:** Probabilidade de recomendação (escala 0-10)\n`;
-    prd += `- **Como medir:** % Promotores (9-10) - % Detratores (0-6)\n`;
-    prd += `- **Meta:** NPS > 30 nos primeiros 3 meses\n`;
-    prd += `- **Por que importa:** Mede satisfação geral e potencial de crescimento orgânico\n\n`;
+    prd += `**Métrica 3: Satisfação do Usuário**\n`;
+    prd += `- **O que medir:** Feedback qualitativo e quantitativo dos usuários sobre o produto\n`;
+    prd += `- **Como calcular:** Score de satisfação (ex: escala 0-10) e análise de feedback aberto\n`;
+    prd += `- **Hipótese a validar:** Usuários percebem o produto como solução adequada para seu problema\n`;
+    prd += `- **Eventos a instrumentar:** Submissão de feedback, resposta a pesquisas, interações com suporte\n\n`;
 
     if (productType === 'SaaS' || productType === 'Micro SaaS') {
-        prd += `**KPI 4: Monthly Recurring Revenue (MRR)**\n`;
-        prd += `- **Métrica:** Receita recorrente mensal de assinaturas\n`;
-        prd += `- **Como medir:** Soma de todas as assinaturas ativas × valor mensal\n`;
-        prd += `- **Meta:** Definir após validação de preço\n`;
-        prd += `- **Por que importa:** Indicador direto de viabilidade do negócio\n\n`;
+        prd += `**Métrica 4: Conversão para Planos Pagos**\n`;
+        prd += `- **O que medir:** Percentual de usuários que convertem de plano gratuito para pago\n`;
+        prd += `- **Como calcular:** (Upgrades para plano pago / Total de usuários em plano gratuito) × 100\n`;
+        prd += `- **Hipótese a validar:** O valor oferecido justifica investimento financeiro dos usuários\n`;
+        prd += `- **Eventos a instrumentar:** Visualização de paywall, início de checkout, conclusão de pagamento, cancelamentos\n\n`;
 
-        prd += `**KPI 5: Churn Rate**\n`;
-        prd += `- **Métrica:** Taxa de cancelamento de assinaturas\n`;
-        prd += `- **Como medir:** (Cancelamentos no período / Total de assinantes início do período) × 100\n`;
-        prd += `- **Meta:** < 5% ao mês\n`;
-        prd += `- **Por que importa:** Retenção é crucial para crescimento sustentável de SaaS\n\n`;
+        prd += `**Métrica 5: Continuidade de Uso em Planos Pagos**\n`;
+        prd += `- **O que medir:** Percentual de assinantes que mantêm suas assinaturas ativas\n`;
+        prd += `- **Como calcular:** (Cancelamentos no período / Total de assinantes início do período) × 100\n`;
+        prd += `- **Hipótese a validar:** Usuários pagantes continuam percebendo valor ao longo do tempo\n`;
+        prd += `- **Eventos a instrumentar:** Renovações de assinatura, cancelamentos, downgrades, reativações\n\n`;
+    }
+
+    if (productType === 'Mobile App') {
+        prd += `**Métrica 4: Uso de Funcionalidades Nativas**\n`;
+        prd += `- **O que medir:** Frequência de uso de funcionalidades específicas de mobile (notificações, offline, etc.)\n`;
+        prd += `- **Como calcular:** (Usuários que utilizam funcionalidade / Total de usuários ativos) × 100\n`;
+        prd += `- **Hipótese a validar:** Funcionalidades nativas agregam valor diferenciado vs versão web\n`;
+        prd += `- **Eventos a instrumentar:** Permissões concedidas, uso offline, interação com notificações push\n\n`;
+    }
+
+    if (productType === 'Website') {
+        prd += `**Métrica 4: Conversão de Visitantes**\n`;
+        prd += `- **O que medir:** Percentual de visitantes que completam ações-chave (cadastro, contato, etc.)\n`;
+        prd += `- **Como calcular:** (Usuários que completaram ação / Total de visitantes únicos) × 100\n`;
+        prd += `- **Hipótese a validar:** O conteúdo e proposta de valor são persuasivos para o público-alvo\n`;
+        prd += `- **Eventos a instrumentar:** Pageviews, tempo na página, scroll depth, submissão de formulários\n\n`;
     }
 
     prd += `---\n\n`;
