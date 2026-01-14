@@ -1,5 +1,9 @@
-// PRD Generator - Interactive Micro SaaS Application
+// PRD Generator - Professional Interactive Application
+// ================================================
+
+// ================================
 // State Management
+// ================================
 const state = {
     currentPhase: 'welcome', // welcome, interview, summary, generating, prd
     currentQuestionIndex: 0,
@@ -12,7 +16,9 @@ const state = {
     conversationHistory: []
 };
 
+// ================================
 // Interview Questions
+// ================================
 const questions = [
     {
         key: 'productName',
@@ -53,7 +59,9 @@ const questions = [
     }
 ];
 
+// ================================
 // DOM Elements
+// ================================
 const elements = {
     welcomeScreen: document.getElementById('welcomeScreen'),
     interviewScreen: document.getElementById('interviewScreen'),
@@ -62,17 +70,29 @@ const elements = {
     sendBtn: document.getElementById('sendBtn'),
     userInput: document.getElementById('userInput'),
     chatContainer: document.getElementById('chatContainer'),
-    progressFill: document.getElementById('progressFill'),
+    stepperProgress: document.getElementById('stepperProgress'),
     prdContent: document.getElementById('prdContent'),
     copyBtn: document.getElementById('copyBtn'),
     downloadBtn: document.getElementById('downloadBtn'),
     newPrdBtn: document.getElementById('newPrdBtn'),
-    resetBtn: document.getElementById('resetBtn')
+    resetBtn: document.getElementById('resetBtn'),
+    toast: document.getElementById('toast'),
+    toastMessage: document.getElementById('toastMessage'),
+    toastClose: document.getElementById('toastClose'),
+    loadingOverlay: document.getElementById('loadingOverlay'),
+    modalOverlay: document.getElementById('modalOverlay'),
+    modalTitle: document.getElementById('modalTitle'),
+    modalMessage: document.getElementById('modalMessage'),
+    modalClose: document.getElementById('modalClose'),
+    modalCancel: document.getElementById('modalCancel'),
+    modalConfirm: document.getElementById('modalConfirm')
 };
 
+// ================================
 // Initialize Application
+// ================================
 function init() {
-    // Event Listeners
+    // Event Listeners - Main Actions
     elements.startBtn.addEventListener('click', startInterview);
     elements.sendBtn.addEventListener('click', handleUserResponse);
     elements.userInput.addEventListener('keypress', (e) => {
@@ -81,24 +101,51 @@ function init() {
             handleUserResponse();
         }
     });
+
+    // PRD Actions
     elements.copyBtn.addEventListener('click', copyPRD);
     elements.downloadBtn.addEventListener('click', downloadPRD);
-    elements.newPrdBtn.addEventListener('click', resetApp);
-    elements.resetBtn.addEventListener('click', resetApp);
+    elements.newPrdBtn.addEventListener('click', () => showResetModal());
+    elements.resetBtn.addEventListener('click', () => showResetModal());
+
+    // Toast
+    elements.toastClose.addEventListener('click', hideToast);
+
+    // Modal
+    elements.modalClose.addEventListener('click', hideModal);
+    elements.modalCancel.addEventListener('click', hideModal);
+    elements.modalOverlay.addEventListener('click', (e) => {
+        if (e.target === elements.modalOverlay) hideModal();
+    });
+
+    // Auto-resize textarea
+    elements.userInput.addEventListener('input', autoResizeTextarea);
 
     // Load saved state if exists
     loadStateFromStorage();
 }
 
-// Start Interview
+// ================================
+// Screen Management
+// ================================
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+    elements[screenId].classList.add('active');
+}
+
+// ================================
+// Interview Flow
+// ================================
 function startInterview() {
     state.currentPhase = 'interview';
     showScreen('interviewScreen');
-    elements.resetBtn.style.display = 'block';
+    elements.resetBtn.style.display = 'flex';
 
     // Add introduction message
     addMessage('assistant', `
-        <p>Olá! 👋 Sou um <strong>Product Manager Sênior</strong> com mais de 10 anos de experiência em escrever Documentos de Requisitos de Produto (PRDs).</p>
+        <p>Olá! Sou um <strong>Product Manager Sênior</strong> com mais de 10 anos de experiência em escrever Documentos de Requisitos de Produto (PRDs).</p>
         <p>Vou guiá-lo através de uma entrevista interativa para coletar informações sobre seu produto e depois gerar um PRD abrangente.</p>
         <p>Vamos começar?</p>
     `);
@@ -108,22 +155,20 @@ function startInterview() {
     }, 1000);
 }
 
-// Ask Next Question
 function askNextQuestion() {
     if (state.currentQuestionIndex < questions.length) {
         const question = questions[state.currentQuestionIndex];
-        updateProgress();
+        updateStepper();
 
         addMessage('assistant', `
             <p><strong>${question.question}</strong></p>
-            <p style="color: #9ca3af; font-size: 0.9rem; margin-top: 0.5rem;">${question.example}</p>
+            <p style="color: var(--color-gray-500); font-size: 0.875rem; margin-top: 0.5rem;">${question.example}</p>
         `);
     } else {
         showSummary();
     }
 }
 
-// Handle User Response
 function handleUserResponse() {
     const userAnswer = elements.userInput.value.trim();
 
@@ -136,6 +181,7 @@ function handleUserResponse() {
     // Add user message to chat
     addMessage('user', `<p>${userAnswer}</p>`);
     elements.userInput.value = '';
+    autoResizeTextarea();
 
     if (state.currentPhase === 'interview') {
         processInterviewAnswer(userAnswer);
@@ -144,26 +190,20 @@ function handleUserResponse() {
     }
 }
 
-// Process Interview Answer
 function processInterviewAnswer(answer) {
     const question = questions[state.currentQuestionIndex];
 
-    // Show typing indicator
     showTypingIndicator();
 
     setTimeout(() => {
         hideTypingIndicator();
 
-        // Validate answer
         if (question.validator(answer)) {
-            // Normalize answer if needed
             const normalizedAnswer = question.normalizer ? question.normalizer(answer) : answer;
             state.answers[question.key] = normalizedAnswer;
 
-            // Acknowledge answer
-            addMessage('assistant', `<p>Perfeito! Anotado. ✅</p>`);
+            addMessage('assistant', `<p>Perfeito! Anotado.</p>`);
 
-            // Move to next question
             state.currentQuestionIndex++;
             saveStateToStorage();
 
@@ -172,13 +212,12 @@ function processInterviewAnswer(answer) {
                 enableInput();
             }, 800);
         } else {
-            // Invalid answer
             let errorMessage = '<p>Por favor, forneça uma resposta válida.</p>';
 
             if (question.key === 'productType') {
                 errorMessage = `
                     <p>Por favor, escolha <strong>exatamente uma</strong> das seguintes opções:</p>
-                    <ul>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
                         <li>SaaS</li>
                         <li>Micro SaaS</li>
                         <li>Mobile App</li>
@@ -195,30 +234,28 @@ function processInterviewAnswer(answer) {
     }, 1000);
 }
 
-// Show Summary
 function showSummary() {
     state.currentPhase = 'summary';
-    updateProgress();
+    updateStepper();
 
     const summaryHTML = `
         <p>Aqui está um resumo do que coletei:</p>
-        <div class="summary-box">
-            <ul>
-                <li><strong>Nome do Produto:</strong> ${state.answers.productName}</li>
-                <li><strong>Tipo de Produto:</strong> ${state.answers.productType}</li>
-                <li><strong>Descrição & Visão:</strong> ${state.answers.description}</li>
-                <li><strong>Público-Alvo:</strong> ${state.answers.targetAudience}</li>
+        <div style="background: var(--color-gray-100); border-left: 4px solid var(--color-primary-600); padding: 1.5rem; margin: 1rem 0; border-radius: 0.5rem;">
+            <ul style="list-style: none; margin: 0; padding: 0;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--color-gray-300);"><strong style="color: var(--color-primary-600);">Nome do Produto:</strong> ${state.answers.productName}</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--color-gray-300);"><strong style="color: var(--color-primary-600);">Tipo de Produto:</strong> ${state.answers.productType}</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--color-gray-300);"><strong style="color: var(--color-primary-600);">Descrição & Visão:</strong> ${state.answers.description}</li>
+                <li style="padding: 0.5rem 0;"><strong style="color: var(--color-primary-600);">Público-Alvo:</strong> ${state.answers.targetAudience}</li>
             </ul>
         </div>
         <p>Isso está correto? Devo gerar o PRD abrangente agora, ou você gostaria de editar algo?</p>
-        <p style="color: #9ca3af; font-size: 0.9rem; margin-top: 0.5rem;">Digite "Sim", "Gerar" ou "Confirmar" para continuar, ou indique o que deseja editar.</p>
+        <p style="color: var(--color-gray-500); font-size: 0.875rem; margin-top: 0.5rem;">Digite "Sim", "Gerar" ou "Confirmar" para continuar, ou indique o que deseja editar.</p>
     `;
 
     addMessage('assistant', summaryHTML);
     enableInput();
 }
 
-// Process Summary Response
 function processSummaryResponse(answer) {
     const normalized = answer.trim().toLowerCase();
 
@@ -231,22 +268,21 @@ function processSummaryResponse(answer) {
         hideTypingIndicator();
 
         if (normalized.includes('sim') || normalized.includes('gerar') || normalized.includes('confirmar') || normalized.includes('ok') || normalized.includes('yes')) {
-            addMessage('assistant', '<p>Excelente! Vou gerar seu PRD abrangente agora. Isso pode levar alguns instantes... ⚙️</p>');
+            addMessage('assistant', '<p>Excelente! Vou gerar seu PRD abrangente agora. Isso pode levar alguns instantes...</p>');
 
             setTimeout(() => {
                 generatePRD();
-            }, 1500);
+            }, 1000);
         } else {
-            // User wants to edit
             addMessage('assistant', `
                 <p>Sem problema! O que você gostaria de editar?</p>
-                <ul>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
                     <li>1. Nome do Produto</li>
                     <li>2. Tipo de Produto</li>
                     <li>3. Descrição & Visão</li>
                     <li>4. Público-Alvo</li>
                 </ul>
-                <p style="color: #9ca3af; font-size: 0.9rem;">Digite o número ou nome do campo que deseja editar.</p>
+                <p style="color: var(--color-gray-500); font-size: 0.875rem;">Digite o número ou nome do campo que deseja editar.</p>
             `);
 
             state.currentPhase = 'editing';
@@ -255,25 +291,28 @@ function processSummaryResponse(answer) {
     }, 1000);
 }
 
-// Generate PRD
+// ================================
+// PRD Generation
+// ================================
 function generatePRD() {
     state.currentPhase = 'generating';
+    showLoading();
 
     const prdMarkdown = buildPRD();
     const prdHTML = convertMarkdownToHTML(prdMarkdown);
 
     setTimeout(() => {
+        hideLoading();
         state.currentPhase = 'prd';
         showScreen('prdScreen');
         elements.prdContent.innerHTML = prdHTML;
         saveStateToStorage();
 
-        // Scroll to top
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('PRD gerado com sucesso!');
     }, 2000);
 }
 
-// Build PRD based on answers
 function buildPRD() {
     const { productName, productType, description, targetAudience } = state.answers;
 
@@ -282,12 +321,9 @@ function buildPRD() {
     // 1. OVERVIEW & PROBLEM STATEMENT
     prd += `### 1. VISÃO GERAL & DECLARAÇÃO DO PROBLEMA\n\n`;
     prd += `**O Problema:**\n${description}\n\n`;
-    prd += `**Por que isso importa:**\n`;
-    prd += `Este problema afeta diretamente ${targetAudience.toLowerCase()}, impactando sua produtividade, eficiência e capacidade de alcançar seus objetivos.\n\n`;
-    prd += `**Oportunidade:**\n`;
-    prd += `Existe uma oportunidade significativa de criar valor ao resolver este problema através de ${productName}, fornecendo uma solução focada e eficaz.\n\n`;
-    prd += `**Visão do Produto:**\n`;
-    prd += `${productName} busca transformar a forma como os usuários abordam este desafio, oferecendo uma experiência integrada e centrada no usuário.\n\n`;
+    prd += `**Por que isso importa:**\nEste problema afeta diretamente ${targetAudience.toLowerCase()}, impactando sua produtividade, eficiência e capacidade de alcançar seus objetivos.\n\n`;
+    prd += `**Oportunidade:**\nExiste uma oportunidade significativa de criar valor ao resolver este problema através de ${productName}, fornecendo uma solução focada e eficaz.\n\n`;
+    prd += `**Visão do Produto:**\n${productName} busca transformar a forma como os usuários abordam este desafio, oferecendo uma experiência integrada e centrada no usuário.\n\n`;
 
     // 2. PERSONAS & TARGET AUDIENCE
     prd += `### 2. PERSONAS & PÚBLICO-ALVO\n\n`;
@@ -532,7 +568,6 @@ function buildPRD() {
     return prd;
 }
 
-// Helper function to build feature sections
 function buildFeatureSection(title, persona, action, benefit, acceptanceCriteria, edgeCases) {
     let section = `#### ${title}\n\n`;
     section += `**User Story:**\n`;
@@ -543,14 +578,13 @@ function buildFeatureSection(title, persona, action, benefit, acceptanceCriteria
     });
     section += `\n`;
     section += `**Casos de Borda:**\n`;
-    edgeCases.forEach((edge, index) => {
+    edgeCases.forEach((edge) => {
         section += `- ${edge}\n`;
     });
     section += `\n`;
     return section;
 }
 
-// Convert Markdown to HTML (simplified)
 function convertMarkdownToHTML(markdown) {
     let html = markdown;
 
@@ -586,49 +620,70 @@ function convertMarkdownToHTML(markdown) {
     return html;
 }
 
-// UI Helper Functions
-function showScreen(screenId) {
-    document.querySelectorAll('.screen').forEach(screen => {
-        screen.classList.remove('active');
+// ================================
+// PRD Actions
+// ================================
+function copyPRD() {
+    const prdText = elements.prdContent.innerText;
+    navigator.clipboard.writeText(prdText).then(() => {
+        showToast('PRD copiado para a área de transferência!');
+    }).catch(() => {
+        showToast('Erro ao copiar PRD', 'error');
     });
-    elements[screenId].classList.add('active');
 }
 
+function downloadPRD() {
+    const prdMarkdown = buildPRD();
+    const blob = new Blob([prdMarkdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `PRD_${state.answers.productName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast('PRD baixado com sucesso!');
+}
+
+// ================================
+// UI Helper Functions
+// ================================
 function addMessage(type, content) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${type}`;
 
     const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = type === 'assistant' ? '🤖' : '👤';
+    avatar.className = 'message-avatar';
+    avatar.textContent = type === 'assistant' ? 'AI' : 'Você';
 
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     contentDiv.innerHTML = content;
 
-    if (type === 'assistant') {
-        messageDiv.appendChild(avatar);
-        messageDiv.appendChild(contentDiv);
-    } else {
-        messageDiv.appendChild(contentDiv);
-        messageDiv.appendChild(avatar);
-    }
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(contentDiv);
 
     elements.chatContainer.appendChild(messageDiv);
     elements.chatContainer.scrollTop = elements.chatContainer.scrollHeight;
 
-    // Save to history
+    // Reinitialize icons for new content
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
     state.conversationHistory.push({ type, content });
 }
 
 function showTypingIndicator() {
     const typingDiv = document.createElement('div');
-    typingDiv.className = 'message assistant typing-indicator-container';
+    typingDiv.className = 'message assistant';
     typingDiv.id = 'typingIndicator';
 
     const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = '🤖';
+    avatar.className = 'message-avatar';
+    avatar.textContent = 'AI';
 
     const indicator = document.createElement('div');
     indicator.className = 'message-content typing-indicator';
@@ -653,73 +708,134 @@ function enableInput() {
     elements.userInput.focus();
 }
 
-function updateProgress() {
-    const progress = ((state.currentQuestionIndex + 1) / (questions.length + 1)) * 100;
-    elements.progressFill.style.width = `${progress}%`;
-}
+function updateStepper() {
+    // Update progress bar
+    const totalSteps = questions.length + 1; // +1 for summary
+    const currentStep = state.currentQuestionIndex + 1;
+    const progress = (currentStep / totalSteps) * 100;
+    elements.stepperProgress.style.width = `${progress}%`;
 
-// PRD Actions
-function copyPRD() {
-    const prdText = elements.prdContent.innerText;
-    navigator.clipboard.writeText(prdText).then(() => {
-        // Show success feedback
-        const originalText = elements.copyBtn.innerHTML;
-        elements.copyBtn.innerHTML = '<span>✓ Copiado!</span>';
-        elements.copyBtn.style.background = 'var(--success-color)';
-        elements.copyBtn.style.color = 'white';
-
-        setTimeout(() => {
-            elements.copyBtn.innerHTML = originalText;
-            elements.copyBtn.style.background = '';
-            elements.copyBtn.style.color = '';
-        }, 2000);
+    // Update step circles
+    const steps = document.querySelectorAll('.step');
+    steps.forEach((step, index) => {
+        step.classList.remove('active', 'completed');
+        if (index < currentStep) {
+            step.classList.add('completed');
+        } else if (index === currentStep) {
+            step.classList.add('active');
+        }
     });
-}
 
-function downloadPRD() {
-    const prdMarkdown = buildPRD();
-    const blob = new Blob([prdMarkdown], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `PRD_${state.answers.productName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.md`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
-
-function resetApp() {
-    if (confirm('Tem certeza que deseja iniciar uma nova sessão? Todo o progresso atual será perdido.')) {
-        // Clear state
-        state.currentPhase = 'welcome';
-        state.currentQuestionIndex = 0;
-        state.answers = {
-            productName: '',
-            productType: '',
-            description: '',
-            targetAudience: ''
-        };
-        state.conversationHistory = [];
-
-        // Clear chat
-        elements.chatContainer.innerHTML = '';
-        elements.prdContent.innerHTML = '';
-        elements.userInput.value = '';
-
-        // Reset progress
-        elements.progressFill.style.width = '0%';
-
-        // Show welcome screen
-        showScreen('welcomeScreen');
-        elements.resetBtn.style.display = 'none';
-
-        // Clear storage
-        localStorage.removeItem('prdGeneratorState');
+    // Reinitialize icons
+    if (window.lucide) {
+        lucide.createIcons();
     }
 }
 
-// Local Storage
+function autoResizeTextarea() {
+    const textarea = elements.userInput;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+}
+
+// ================================
+// Toast Notification
+// ================================
+function showToast(message, type = 'success') {
+    elements.toastMessage.textContent = message;
+    elements.toast.classList.add('show');
+
+    // Reinitialize icons
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    setTimeout(() => {
+        hideToast();
+    }, 3000);
+}
+
+function hideToast() {
+    elements.toast.classList.remove('show');
+}
+
+// ================================
+// Loading Overlay
+// ================================
+function showLoading() {
+    elements.loadingOverlay.classList.add('show');
+}
+
+function hideLoading() {
+    elements.loadingOverlay.classList.remove('show');
+}
+
+// ================================
+// Modal
+// ================================
+function showResetModal() {
+    elements.modalTitle.textContent = 'Confirmar Nova Sessão';
+    elements.modalMessage.textContent = 'Tem certeza que deseja iniciar uma nova sessão? Todo o progresso atual será perdido.';
+
+    elements.modalOverlay.classList.add('show');
+
+    // Set confirm action
+    elements.modalConfirm.onclick = () => {
+        hideModal();
+        resetApp();
+    };
+
+    // Reinitialize icons
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+}
+
+function hideModal() {
+    elements.modalOverlay.classList.remove('show');
+    elements.modalConfirm.onclick = null;
+}
+
+// ================================
+// Reset & Storage
+// ================================
+function resetApp() {
+    // Clear state
+    state.currentPhase = 'welcome';
+    state.currentQuestionIndex = 0;
+    state.answers = {
+        productName: '',
+        productType: '',
+        description: '',
+        targetAudience: ''
+    };
+    state.conversationHistory = [];
+
+    // Clear UI
+    elements.chatContainer.innerHTML = '';
+    elements.prdContent.innerHTML = '';
+    elements.userInput.value = '';
+
+    // Reset stepper
+    elements.stepperProgress.style.width = '0%';
+    document.querySelectorAll('.step').forEach((step, index) => {
+        step.classList.remove('active', 'completed');
+        if (index === 0) step.classList.add('active');
+    });
+
+    // Show welcome screen
+    showScreen('welcomeScreen');
+    elements.resetBtn.style.display = 'none';
+
+    // Clear storage
+    localStorage.removeItem('prdGeneratorState');
+
+    // Reinitialize icons
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+}
+
 function saveStateToStorage() {
     try {
         localStorage.setItem('prdGeneratorState', JSON.stringify(state));
@@ -733,24 +849,18 @@ function loadStateFromStorage() {
         const saved = localStorage.getItem('prdGeneratorState');
         if (saved) {
             const savedState = JSON.parse(saved);
-
-            // Restore state
             Object.assign(state, savedState);
 
-            // Restore UI if needed
             if (state.currentPhase !== 'welcome') {
-                elements.resetBtn.style.display = 'block';
+                elements.resetBtn.style.display = 'flex';
             }
 
             if (state.currentPhase === 'interview' || state.currentPhase === 'summary') {
                 showScreen('interviewScreen');
-
-                // Restore conversation
                 state.conversationHistory.forEach(msg => {
                     addMessage(msg.type, msg.content);
                 });
-
-                updateProgress();
+                updateStepper();
                 enableInput();
             } else if (state.currentPhase === 'prd') {
                 showScreen('prdScreen');
@@ -764,5 +874,7 @@ function loadStateFromStorage() {
     }
 }
 
-// Initialize on page load
+// ================================
+// Initialize on DOM Ready
+// ================================
 document.addEventListener('DOMContentLoaded', init);

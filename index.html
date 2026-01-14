@@ -3,118 +3,301 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PRD Generator - Gerador Inteligente de Documentos de Produto</title>
+    <meta name="description" content="Gerador profissional de PRDs (Product Requirements Documents) através de entrevista guiada">
+    <title>PRD Generator - Gerador Profissional de Documentos de Produto</title>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
+    <!-- Main Container -->
+    <div class="app">
         <!-- Header -->
-        <header class="header">
-            <div class="logo">
-                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="40" height="40" rx="8" fill="#6366f1"/>
-                    <path d="M12 14H28M12 20H28M12 26H22" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <h1>PRD Generator</h1>
-            </div>
-            <button class="btn-secondary" id="resetBtn" style="display: none;">Nova Sessão</button>
-        </header>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Welcome Screen -->
-            <div id="welcomeScreen" class="screen active">
-                <div class="welcome-card">
-                    <div class="welcome-icon">📋</div>
-                    <h2>Bem-vindo ao PRD Generator</h2>
-                    <p class="subtitle">Gere documentos de requisitos de produto profissionais através de uma entrevista guiada com IA</p>
-
-                    <div class="features">
-                        <div class="feature-item">
-                            <span class="feature-icon">✨</span>
-                            <div>
-                                <h3>Guiado por IA</h3>
-                                <p>Especialista com 10+ anos de experiência em Product Management</p>
-                            </div>
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="brand">
+                        <div class="brand-icon">
+                            <i data-lucide="file-text"></i>
                         </div>
-                        <div class="feature-item">
-                            <span class="feature-icon">🎯</span>
-                            <div>
-                                <h3>Focado em Resultados</h3>
-                                <p>PRDs adaptados para SaaS, Micro SaaS, Apps Mobile e Websites</p>
-                            </div>
-                        </div>
-                        <div class="feature-item">
-                            <span class="feature-icon">⚡</span>
-                            <div>
-                                <h3>Rápido e Eficiente</h3>
-                                <p>Responda perguntas simples e obtenha um PRD completo em minutos</p>
-                            </div>
-                        </div>
+                        <h1 class="brand-title">PRD Generator</h1>
                     </div>
-
-                    <button class="btn-primary" id="startBtn">Começar Agora</button>
-                </div>
-            </div>
-
-            <!-- Interview Screen -->
-            <div id="interviewScreen" class="screen">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
-
-                <div class="chat-container" id="chatContainer">
-                    <!-- Messages will be added here dynamically -->
-                </div>
-
-                <div class="input-container">
-                    <textarea
-                        id="userInput"
-                        placeholder="Digite sua resposta aqui..."
-                        rows="3"
-                    ></textarea>
-                    <button class="btn-primary" id="sendBtn">
-                        <span>Enviar</span>
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 2L9 11M18 2L12 18L9 11M18 2L2 8L9 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+                    <button class="btn btn-ghost btn-sm" id="resetBtn" style="display: none;">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Nova Sessão</span>
                     </button>
                 </div>
             </div>
+        </header>
 
-            <!-- PRD Display Screen -->
-            <div id="prdScreen" class="screen">
-                <div class="prd-header">
-                    <h2>Documento de Requisitos de Produto Gerado</h2>
-                    <div class="prd-actions">
-                        <button class="btn-secondary" id="copyBtn">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M13.3333 6H7.33333C6.59695 6 6 6.59695 6 7.33333V13.3333C6 14.0697 6.59695 14.6667 7.33333 14.6667H13.3333C14.0697 14.6667 14.6667 14.0697 14.6667 13.3333V7.33333C14.6667 6.59695 14.0697 6 13.3333 6Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M3.33333 10H2.66667C2.31304 10 1.97391 9.85952 1.72386 9.60947C1.47381 9.35942 1.33333 9.02029 1.33333 8.66667V2.66667C1.33333 2.31304 1.47381 1.97391 1.72386 1.72386C1.97391 1.47381 2.31304 1.33333 2.66667 1.33333H8.66667C9.02029 1.33333 9.35942 1.47381 9.60947 1.72386C9.85952 1.97391 10 2.31304 10 2.66667V3.33333" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            Copiar PRD
-                        </button>
-                        <button class="btn-secondary" id="downloadBtn">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M14 10V12.6667C14 13.0203 13.8595 13.3594 13.6095 13.6095C13.3594 13.8595 13.0203 14 12.6667 14H3.33333C2.97971 14 2.64057 13.8595 2.39052 13.6095C2.14048 13.3594 2 13.0203 2 12.6667V10M4.66667 6.66667L8 10M8 10L11.3333 6.66667M8 10V2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            Baixar PRD
-                        </button>
-                        <button class="btn-primary" id="newPrdBtn">Nova PRD</button>
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Welcome Screen -->
+            <section id="welcomeScreen" class="screen active">
+                <div class="container">
+                    <div class="welcome-container">
+                        <div class="welcome-content">
+                            <!-- Hero Section -->
+                            <div class="hero">
+                                <div class="hero-badge">
+                                    <i data-lucide="sparkles"></i>
+                                    <span>Powered by AI</span>
+                                </div>
+                                <h1 class="hero-title">
+                                    Crie PRDs Profissionais<br>
+                                    <span class="gradient-text">em Minutos</span>
+                                </h1>
+                                <p class="hero-description">
+                                    Transforme suas ideias em documentos completos de requisitos de produto
+                                    através de uma entrevista guiada e estruturada.
+                                </p>
+                            </div>
+
+                            <!-- Features Grid -->
+                            <div class="features-grid">
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i data-lucide="target"></i>
+                                    </div>
+                                    <h3 class="feature-title">Focado em Resultados</h3>
+                                    <p class="feature-description">
+                                        PRDs adaptados para SaaS, Micro SaaS, Apps Mobile e Websites
+                                    </p>
+                                </div>
+
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i data-lucide="zap"></i>
+                                    </div>
+                                    <h3 class="feature-title">Rápido e Eficiente</h3>
+                                    <p class="feature-description">
+                                        4 perguntas simples para um documento completo e estruturado
+                                    </p>
+                                </div>
+
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i data-lucide="shield-check"></i>
+                                    </div>
+                                    <h3 class="feature-title">100% Privado</h3>
+                                    <p class="feature-description">
+                                        Seus dados permanecem no navegador, sem envio para servidores
+                                    </p>
+                                </div>
+
+                                <div class="feature-card">
+                                    <div class="feature-icon">
+                                        <i data-lucide="award"></i>
+                                    </div>
+                                    <h3 class="feature-title">Padrão de Mercado</h3>
+                                    <p class="feature-description">
+                                        Baseado em 10+ anos de experiência em Product Management
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- CTA Button -->
+                            <div class="welcome-cta">
+                                <button class="btn btn-primary btn-lg" id="startBtn">
+                                    <span>Começar Agora</span>
+                                    <i data-lucide="arrow-right"></i>
+                                </button>
+                                <p class="cta-note">
+                                    <i data-lucide="clock"></i>
+                                    Leva apenas 5 minutos
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="prd-content" id="prdContent">
-                    <!-- PRD will be rendered here -->
+            </section>
+
+            <!-- Interview Screen -->
+            <section id="interviewScreen" class="screen">
+                <div class="container">
+                    <div class="interview-container">
+                        <!-- Progress Stepper -->
+                        <div class="progress-stepper">
+                            <div class="stepper-track">
+                                <div class="stepper-progress" id="stepperProgress"></div>
+                            </div>
+                            <div class="stepper-steps">
+                                <div class="step active" data-step="1">
+                                    <div class="step-circle">
+                                        <i data-lucide="package"></i>
+                                    </div>
+                                    <span class="step-label">Produto</span>
+                                </div>
+                                <div class="step" data-step="2">
+                                    <div class="step-circle">
+                                        <i data-lucide="layers"></i>
+                                    </div>
+                                    <span class="step-label">Tipo</span>
+                                </div>
+                                <div class="step" data-step="3">
+                                    <div class="step-circle">
+                                        <i data-lucide="lightbulb"></i>
+                                    </div>
+                                    <span class="step-label">Visão</span>
+                                </div>
+                                <div class="step" data-step="4">
+                                    <div class="step-circle">
+                                        <i data-lucide="users"></i>
+                                    </div>
+                                    <span class="step-label">Público</span>
+                                </div>
+                                <div class="step" data-step="5">
+                                    <div class="step-circle">
+                                        <i data-lucide="check"></i>
+                                    </div>
+                                    <span class="step-label">Revisão</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Area -->
+                        <div class="chat-area">
+                            <div class="chat-messages" id="chatContainer">
+                                <!-- Messages will be added here dynamically -->
+                            </div>
+
+                            <!-- Input Area -->
+                            <div class="chat-input-wrapper">
+                                <div class="chat-input-container">
+                                    <div class="input-group">
+                                        <textarea
+                                            id="userInput"
+                                            class="chat-input"
+                                            placeholder="Digite sua resposta aqui..."
+                                            rows="1"
+                                        ></textarea>
+                                        <button class="btn btn-primary btn-icon" id="sendBtn">
+                                            <i data-lucide="send"></i>
+                                        </button>
+                                    </div>
+                                    <div class="input-hint" id="inputHint">
+                                        <i data-lucide="info"></i>
+                                        <span>Pressione Enter para enviar, Shift+Enter para nova linha</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- PRD Display Screen -->
+            <section id="prdScreen" class="screen">
+                <div class="container">
+                    <div class="prd-container">
+                        <!-- PRD Header Actions -->
+                        <div class="prd-header">
+                            <div class="prd-header-content">
+                                <div class="prd-title-section">
+                                    <div class="prd-icon">
+                                        <i data-lucide="file-check"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="prd-title">Seu PRD está pronto!</h2>
+                                        <p class="prd-subtitle">Documento gerado com sucesso</p>
+                                    </div>
+                                </div>
+                                <div class="prd-actions">
+                                    <button class="btn btn-secondary" id="copyBtn">
+                                        <i data-lucide="copy"></i>
+                                        <span>Copiar</span>
+                                    </button>
+                                    <button class="btn btn-secondary" id="downloadBtn">
+                                        <i data-lucide="download"></i>
+                                        <span>Baixar</span>
+                                    </button>
+                                    <button class="btn btn-primary" id="newPrdBtn">
+                                        <i data-lucide="plus"></i>
+                                        <span>Novo PRD</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PRD Content -->
+                        <div class="prd-content-wrapper">
+                            <div class="prd-content" id="prdContent">
+                                <!-- PRD will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <!-- Footer -->
-        <footer class="footer">
-            <p>Powered by Claude AI | © 2026 PRD Generator</p>
+        <footer class="app-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <p class="footer-text">
+                        <span>Desenvolvido com</span>
+                        <i data-lucide="heart"></i>
+                        <span>usando tecnologias modernas</span>
+                    </p>
+                    <p class="footer-copy">&copy; 2026 PRD Generator. Todos os direitos reservados.</p>
+                </div>
+            </div>
         </footer>
     </div>
 
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">
+            <i data-lucide="check-circle"></i>
+        </div>
+        <div class="toast-content">
+            <p class="toast-message" id="toastMessage"></p>
+        </div>
+        <button class="toast-close" id="toastClose">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p class="loading-text">Gerando seu PRD...</p>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Confirmação</h3>
+                <button class="modal-close" id="modalClose">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-message" id="modalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">Cancelar</button>
+                <button class="btn btn-primary" id="modalConfirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
     <script src="app.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
 </body>
 </html>
